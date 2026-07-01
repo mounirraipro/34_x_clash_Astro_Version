@@ -1,0 +1,229 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { articles } from "@/data/articles";
+import { externalGames, mainGame } from "@/data/externalGames";
+import { siteConfig } from "@/data/siteConfig";
+import { brandAccentClass } from "@/data/accentClasses";
+
+const recentPosts = articles.slice(0, 3);
+const homeBentoGames = [
+  {
+    href: "/play/",
+    title: mainGame.title,
+    shortTitle: mainGame.shortTitle,
+    category: "Now playing",
+    thumbnail: mainGame.thumbnail,
+    accentClass: brandAccentClass,
+  },
+  ...externalGames.map((game) => ({
+    href: `/games/${game.slug}/`,
+    title: game.title,
+    shortTitle: game.shortTitle,
+    category: game.category,
+    thumbnail: game.thumbnail,
+    accentClass: game.accentClass,
+  })),
+].slice(0, 8);
+const homeBentoLeft = homeBentoGames.slice(0, 4);
+const homeBentoRight = homeBentoGames.slice(4, 8);
+
+const faqItems = [
+  ["What is X Clash?", "X Clash is a free browser strategy site built around the Playgama export for Age of Heroes."],
+  ["Is X Clash free?", "Yes. X Clash runs in the browser with no download and no site account required."],
+  ["What game source does X Clash use?", "The main playable game is the Playgama-hosted Age of Heroes export."],
+  ["Does X Clash work on mobile?", "Yes. The Astro site is responsive and the Playgama iframe supports modern mobile browsers."],
+  ["Are the related games from Playgama?", "Yes. The related game cards and detail routes use real Playgama titles, thumbnails, and game URLs."],
+];
+
+const homeStructuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    name: "X Clash",
+    alternateName: ["Age of Heroes", "X Clash Online"],
+    url: `${siteConfig.siteUrl}/`,
+    image: new URL(siteConfig.defaultOgImage, siteConfig.siteUrl).href,
+    description: siteConfig.description,
+    applicationCategory: "Game",
+    gamePlatform: ["Web browser", "Desktop", "Mobile", "Tablet"],
+    genre: ["Strategy", "Tower defense", "Hero army"],
+    operatingSystem: "Any modern browser",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
+    publisher: { "@type": "Organization", name: siteConfig.publisherName, url: siteConfig.siteUrl },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqItems.map(([question, answer]) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  },
+];
+---
+
+<BaseLayout title={siteConfig.name} description={siteConfig.description} structuredData={homeStructuredData}>
+  <section class="hero-play">
+    <div class="home-game-lobby">
+      <div class="game-bento-grid game-bento-grid-side" aria-label="Related Playgama games">
+        {homeBentoLeft.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div><span>{game.category}</span><strong>{game.shortTitle}</strong></div>
+          </a>
+        ))}
+      </div>
+      <div class="hero-game">
+        <iframe src="/game/index.html" title="Play X Clash" loading="eager" allow="autoplay; fullscreen *" allowfullscreen></iframe>
+      </div>
+      <div class="game-bento-grid game-bento-grid-side" aria-label="More Playgama games">
+        {homeBentoRight.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div><span>{game.category}</span><strong>{game.shortTitle}</strong></div>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-copy-main">
+        <p class="eyebrow">Instant Playgama play</p>
+        <h1>X Clash Online</h1>
+        <p>Play X Clash free in your browser. Build a hero army, defend your line, upgrade at the right moment, and start Age of Heroes through a clean Playgama iframe.</p>
+        <a class="text-link hero-note" href="/how-to-play/">Learn the basics</a>
+      </div>
+      <div class="hero-play-panel">
+        <div class="hero-panel-top">
+          <span>Ready in browser</span>
+          <strong>Start the strategy clash.</strong>
+        </div>
+        <div class="hero-actions">
+          <a class="primary-action" href="/play/"><span class="play-triangle"></span>Play Full Screen</a>
+          <a class="secondary-action" href="/games/">More Games</a>
+        </div>
+        <dl class="stat-row">
+          <div><dt>1</dt><dd>Main Game</dd></div>
+          <div><dt>{externalGames.length}</dt><dd>Related</dd></div>
+          <div><dt>{articles.length}</dt><dd>Guides</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-search-intent">
+    <div class="home-section-head split-head">
+      <div>
+        <p class="eyebrow">X Clash guide</p>
+        <h2>Build, defend, and upgrade with purpose.</h2>
+      </div>
+      <p>X Clash keeps the browser game direct: open the Playgama iframe, read the wave, and spend upgrades where they matter.</p>
+    </div>
+    <div class="process-strip">
+      <article><span>Free</span><h3>Browser play</h3><p>Open <a href="/play/">X Clash online</a> and start instantly with no account or app download.</p></article>
+      <article><span>Build</span><h3>Grow the army</h3><p>Use early waves to understand which heroes and lanes need support before the next push.</p></article>
+      <article><span>Defend</span><h3>Hold the line</h3><p>Short, focused upgrade choices give you more control than spending resources randomly.</p></article>
+      <article><span>Explore</span><h3>Related games</h3><p>Browse <a href="/games/">Playgama strategy games</a> with tower defense, hero defense, and army-defense loops.</p></article>
+    </div>
+  </section>
+
+  <section class="home-section home-worlds">
+    <div class="home-section-head">
+      <p class="eyebrow">Related Playgama games</p>
+      <h3>Strategy games with the same pressure loop.</h3>
+      <p>All cards use real Playgama titles, thumbnails, and playable routes.</p>
+    </div>
+    <div class="world-showcase">
+      <a class:list={["world-feature", externalGames[0].accentClass]} href={`/games/${externalGames[0].slug}/`}>
+        <img src={externalGames[0].thumbnail} alt={`${externalGames[0].title} thumbnail`} width="640" height="360" loading="lazy" />
+        <div>
+          <span>{externalGames[0].category}</span>
+          <strong>{externalGames[0].title}</strong>
+          <small>Related Playgama pick</small>
+        </div>
+      </a>
+      <div class="world-stack">
+        {externalGames.slice(1, 7).map((game) => (
+          <a class:list={["world-card", game.accentClass]} href={`/games/${game.slug}/`}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div><span>{game.category}</span><small>{game.shortTitle}</small></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-process">
+    <div class="home-section-head split-head">
+      <div><p class="eyebrow">How it works</p><h3>Simple rounds. Cleaner decisions.</h3></div>
+      <p>Four steps from loading the iframe to improving your next run.</p>
+    </div>
+    <div class="process-strip">
+      <article><span>01</span><h3>Load</h3><p>Open the Playgama game through the X Clash iframe.</p></article>
+      <article><span>02</span><h3>Read</h3><p>Watch the first wave and identify which lane is under pressure.</p></article>
+      <article><span>03</span><h3>Upgrade</h3><p>Spend resources where they solve the next fight instead of the easiest button.</p></article>
+      <article><span>04</span><h3>Repeat</h3><p>Replay short rounds to learn timing and cleaner upgrade paths.</p></article>
+    </div>
+  </section>
+
+  <section class="home-section home-blog">
+    <div class="blog-editorial">
+      <div class="home-section-head">
+        <p class="eyebrow">From the blog</p>
+        <h3>Sharper strategy play.</h3>
+        <p>Short reads for better upgrades, army balance, and Playgama picks.</p>
+        <a class="text-link" href="/blog/">Browse all articles</a>
+      </div>
+      <div class="blog-board">
+        <a class="editorial-card editorial-card-featured" href={`/blog/${recentPosts[0].slug}/`}>
+          <span>{recentPosts[0].category}</span>
+          <h3>{recentPosts[0].title}</h3>
+          <p>{recentPosts[0].description}</p>
+          <small>{recentPosts[0].readTime}</small>
+        </a>
+        <div class="article-rail">
+          {recentPosts.slice(1).map((post) => (
+            <a class="editorial-card editorial-card-row" href={`/blog/${post.slug}/`}>
+              <span>{post.category}</span><h3>{post.title}</h3><small>{post.readTime}</small>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section home-faq">
+    <div class="faq-layout">
+      <div class="faq-cardlet">
+        <p class="eyebrow">FAQ</p>
+        <h3>Quick answers.</h3>
+        <p>Need the short version before playing?</p>
+      </div>
+      <div class="faq-list" data-faq-list>
+        {faqItems.map(([question, answer]) => (
+          <details><summary>{question}</summary><p>{answer}</p></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-cta">
+    <div><p class="eyebrow">Ready?</p><h3>Open X Clash and start building.</h3></div>
+    <a class="primary-action" href="/play/"><span class="play-triangle"></span>Play X Clash</a>
+  </section>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll("[data-faq-list]").forEach((list) => {
+        list.querySelectorAll("details").forEach((item) => {
+          item.addEventListener("toggle", () => {
+            if (!item.open) return;
+            list.querySelectorAll("details[open]").forEach((other) => {
+              if (other !== item) other.open = false;
+            });
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

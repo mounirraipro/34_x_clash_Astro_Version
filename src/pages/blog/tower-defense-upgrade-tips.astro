@@ -1,0 +1,9 @@
+---
+import BlogArticle from "@/components/BlogArticle.astro";
+import { articles } from "@/data/articles";
+
+const article = articles.find((item) => item.slug === "tower-defense-upgrade-tips");
+if (!article) throw new Error("Missing article: tower-defense-upgrade-tips");
+---
+
+<BlogArticle article={article} />

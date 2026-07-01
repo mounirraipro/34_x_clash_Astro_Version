@@ -1,0 +1,131 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { externalGames, mainGame } from "@/data/externalGames";
+import { siteConfig } from "@/data/siteConfig";
+
+const playSteps = [
+  ["1", "Read", "Watch the first wave and locate pressure."],
+  ["2", "Upgrade", "Spend resources where the line is weak."],
+  ["3", "Defend", "Keep the army balanced through the next push."],
+];
+
+const tips = [
+  "Upgrade the lane that is actually under pressure.",
+  "Balance army growth instead of stacking one unit.",
+  "Replay short rounds to learn timing.",
+];
+
+const bentoGames = externalGames.slice(0, 8).map((game) => ({
+  href: `/games/${game.slug}/`,
+  title: game.title,
+  shortTitle: game.shortTitle,
+  category: game.category,
+  thumbnail: game.thumbnail,
+  accentClass: game.accentClass,
+}));
+const bentoLeft = bentoGames.slice(0, 4);
+const bentoRight = bentoGames.slice(4, 8);
+---
+
+<BaseLayout
+  title={`Play ${siteConfig.name} Online`}
+  description="Play X Clash online free in your browser through the Age of Heroes Playgama iframe."
+>
+  <section class="hero-play" id="top">
+    <div class="home-game-lobby">
+      <div class="game-bento-grid game-bento-grid-side" aria-label="Related Playgama games">
+        {bentoLeft.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div><span>{game.category}</span><strong>{game.shortTitle}</strong></div>
+          </a>
+        ))}
+      </div>
+
+      <div class="play-shell" data-game-shell>
+        <iframe src="/game/index.html" title="X Clash game" allow="autoplay; fullscreen *" allowfullscreen></iframe>
+        <div class="play-float-controls">
+          <button type="button" data-share-game aria-label="Share game"><span>Share</span></button>
+          <button type="button" data-fullscreen-game aria-label="Fullscreen game"><span>Fullscreen</span></button>
+        </div>
+      </div>
+
+      <div class="game-bento-grid game-bento-grid-side" aria-label="More related Playgama games">
+        {bentoRight.map((game, index) => (
+          <a class:list={["game-bento-card", game.accentClass, { "game-bento-card-featured": index === 0 }]} href={game.href}>
+            <img src={game.thumbnail} alt={`${game.title} thumbnail`} width="640" height="360" loading="lazy" />
+            <div><span>{game.category}</span><strong>{game.shortTitle}</strong></div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="play-info-section">
+    <div class="play-info-head">
+      <p class="eyebrow">Play online</p>
+      <h1>{mainGame.title} in your browser.</h1>
+      <p>Free, instant, and built for quick hero army strategy sessions.</p>
+    </div>
+    <div class="play-step-grid">
+      {playSteps.map(([number, title, text]) => (
+        <article><span>{number}</span><strong>{title}</strong><p>{text}</p></article>
+      ))}
+    </div>
+  </section>
+
+  <section class="play-info-section play-split-section">
+    <div>
+      <p class="eyebrow">Related games</p>
+      <p class="play-panel-title">Keep the strategy loop going.</p>
+      <div class="play-category-pills">
+        {externalGames.slice(0, 6).map((game) => <a class={game.accentClass} href={`/games/${game.slug}/`}>{game.shortTitle}</a>)}
+      </div>
+    </div>
+    <div class="play-tip-panel">
+      <p class="eyebrow">Tips</p>
+      <ul>{tips.map((tip) => <li>{tip}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="play-info-section seo-copy-section" aria-labelledby="play-page-guide">
+    <div class="section-head"><h2 id="play-page-guide">Play guide.</h2></div>
+    <div class="seo-copy-grid">
+      <article class="seo-copy-card seo-copy-wide">
+        <h3>What makes X Clash different</h3>
+        <p>X Clash focuses on direct browser strategy play around Age of Heroes from Playgama. The site keeps the iframe centered, adds related Playgama strategy games nearby, and gives players short guidance before they jump into another round.</p>
+      </article>
+      <article class="seo-copy-card">
+        <h3>How to start a strong round</h3>
+        <p>Read the first wave before spending everything. Look for the weak lane, upgrade the part of the army that needs help, and keep enough resources for the next pressure spike.</p>
+      </article>
+      <article class="seo-copy-card">
+        <h3>Best sessions</h3>
+        <p>X Clash works well in short sessions. Play a few rounds, focus on one improvement, then try a related Playgama defense game when you want a different version of the same strategy loop.</p>
+      </article>
+    </div>
+  </section>
+  <script is:inline>
+    (() => {
+      const shell = document.querySelector("[data-game-shell]");
+      const iframe = shell?.querySelector("iframe");
+      const fullscreen = document.querySelector("[data-fullscreen-game]");
+      const share = document.querySelector("[data-share-game]");
+      fullscreen?.addEventListener("click", async () => {
+        const active = document.fullscreenElement;
+        if (active) {
+          await document.exitFullscreen?.();
+          return;
+        }
+        await (iframe?.requestFullscreen?.() ?? shell?.requestFullscreen?.());
+      });
+      share?.addEventListener("click", async () => {
+        const data = { title: "X Clash", text: "Play X Clash online.", url: location.href };
+        try {
+          if (navigator.share) await navigator.share(data);
+          else await navigator.clipboard?.writeText(location.href);
+        } catch {}
+      });
+    })();
+  </script>
+</BaseLayout>
